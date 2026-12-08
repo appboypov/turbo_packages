@@ -15,6 +15,8 @@ class TViewModelBuilder<T extends TBaseViewModel> extends StatefulWidget {
     Object? Function()? argumentBuilder,
     this.isReactive = TurboMvvmDefaults.isReactive,
     this.shouldDispose = TurboMvvmDefaults.shouldDispose,
+    this.initialiseBeforeFirstFrame =
+        TurboMvvmDefaults.initialiseBeforeFirstFrame,
     this.minBusyDuration,
     this.contentFadeDuration = TurboMvvmDefaults.animation,
     this.onDispose,
@@ -47,6 +49,31 @@ class TViewModelBuilder<T extends TBaseViewModel> extends StatefulWidget {
 
   /// Whether the [ChangeNotifierProvider] should dispose the [TBaseViewModel] when it's removed from the widget tree.
   final bool shouldDispose;
+
+  /// Whether [TBaseViewModel.initialise] starts in [State.initState], before
+  /// the first frame is built, instead of in a post-frame callback after it.
+  ///
+  /// Defaults to [TurboMvvmDefaults.initialiseBeforeFirstFrame] (`false`):
+  /// [TBaseViewModel.initialise] then runs after the first frame, so a
+  /// `builder` that gates its content on `isInitialised` shows nothing for
+  /// one frame.
+  ///
+  /// When `true`, [TBaseViewModel.initialise] is started in
+  /// [State.initState] without being awaited. A view model whose
+  /// [TBaseViewModel.initialise] sets itself initialised before its first
+  /// `await` is initialised when the first frame is built, so that frame
+  /// already shows the gated content. [minBusyDuration] and
+  /// [contentFadeDuration] behave as they do by default: the busy overlay
+  /// is cleared once [TBaseViewModel.initialise] completes and the view model
+  /// is set initialised after the content fade.
+  ///
+  /// Risk: [State.initState] does not allow depending on inherited widgets.
+  /// A [TBaseViewModel.initialise] that reads one through
+  /// [TBaseViewModel.context] before its first `await` (such as
+  /// `MediaQuery.of(context)` or `Theme.of(context)`) fails when this is
+  /// `true`. Move such reads after an `await` or out of
+  /// [TBaseViewModel.initialise] before turning this on.
+  final bool initialiseBeforeFirstFrame;
 
   /// Minimum duration the global busy overlay stays visible during initialisation.
   ///
@@ -100,12 +127,18 @@ class TViewModelBuilderState<T extends TBaseViewModel>
       };
       busyService.isBusyListenable.addListener(_busyListener!);
     }
-    WidgetsBinding.instance.addPostFrameCallback((_) async {
+    Future<void> initialise() async {
       await _viewModel.initialise(doSetInitialised: !showLoadingIndicator);
       if (showLoadingIndicator) {
         TBusyService.instance().setBusy(false);
       }
-    });
+    }
+
+    if (widget.initialiseBeforeFirstFrame) {
+      unawaited(initialise());
+    } else {
+      WidgetsBinding.instance.addPostFrameCallback((_) => initialise());
+    }
     super.initState();
   }
 

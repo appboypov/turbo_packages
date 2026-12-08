@@ -90,6 +90,7 @@ Key parameters:
 - `argumentBuilder` (optional): Provides arguments to `initialise`.
 - `isReactive` (default: `true`): Rebuilds on `notifyListeners()`.
 - `shouldDispose` (default: `true`): Auto-calls `dispose()` on removal.
+- `initialiseBeforeFirstFrame` (default: `false`): Starts `initialise` in `initState`, unawaited, instead of in a post-frame callback after the first frame. A view model that sets itself initialised before its first `await` is then initialised in the first frame, so a `builder` that gates on `isInitialised` shows its content right away instead of after one empty frame. `minBusyDuration` and `contentFadeDuration` work the same either way. Risk: `initState` does not allow depending on inherited widgets, so an `initialise` that calls something like `Theme.of(context)` or `MediaQuery.of(context)` before its first `await` fails when this is on.
 - `minBusyDuration` (optional): Shows global busy overlay during initialisation for at least this duration.
 - `onDispose` (optional): Callback when the ViewModel is disposed.
 
