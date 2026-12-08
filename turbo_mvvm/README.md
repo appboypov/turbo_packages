@@ -50,7 +50,7 @@ Add `turbo_mvvm` to your `pubspec.yaml` file:
 dependencies:
   flutter:
     sdk: flutter
-  turbo_mvvm: ^1.3.0
+  turbo_mvvm: ^1.4.0
 ```
 
 Install the package:
