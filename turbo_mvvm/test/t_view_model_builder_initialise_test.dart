@@ -90,7 +90,9 @@ void main() {
       final busyStates = <bool>[];
       void recordBusy() => busyStates.add(busyService.isBusy);
       busyService.isBusyListenable.addListener(recordBusy);
-      addTearDown(() => busyService.isBusyListenable.removeListener(recordBusy));
+      addTearDown(
+        () => busyService.isBusyListenable.removeListener(recordBusy),
+      );
 
       await tester.pumpWidget(
         gatedScreen(
