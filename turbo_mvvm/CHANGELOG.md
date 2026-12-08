@@ -5,6 +5,11 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.4.0] - 2026-12-08
+
+### Added
+- `TViewModelBuilder.initialiseBeforeFirstFrame` opt-in that starts `initialise` in `initState` instead of after the first frame, so a builder that gates on `isInitialised` shows its content in the first frame. Defaults to the new `TurboMvvmDefaults.initialiseBeforeFirstFrame` (`false`), which keeps the existing behaviour.
+
 ## [1.3.0] - 2026-05-04
 
 ### Added
