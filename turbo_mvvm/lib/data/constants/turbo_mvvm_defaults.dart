@@ -6,6 +6,9 @@ abstract class TurboMvvmDefaults {
   /// Default value for [TViewModelBuilder.shouldDispose].
   static const shouldDispose = true;
 
+  /// Default value for [TViewModelBuilder.initialiseBeforeFirstFrame].
+  static const initialiseBeforeFirstFrame = false;
+
   /// Default timeout duration for [TBusyService].
   static const timeout = Duration(seconds: 20);
 
